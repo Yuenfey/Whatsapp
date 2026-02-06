@@ -8,6 +8,7 @@ class MessageHandler {
 
             if (this.isGreeting(incomingMessage)){
                 await this.sendWelcomeMessage(message.from, message.id, senderInfo)
+                await this.sendWelcomeMenu(message.from)
             }else{                
                 const response = `Echo: ${message.text.body}`;
                 await whatsappService.sendMessage(message.from, response, message.id);
@@ -19,7 +20,7 @@ class MessageHandler {
     isGreeting(message) {
         const greetings = ["hola","holaa","holaaa","hello","hi","hey","buenas","buenas tardes","buenos dias","buen día","buen dia","buenas noches","saludos","que tal","qué tal","como estas","cómo estás","como va","cómo va","hay alguien","alguien ahi","alguien ahí","están?","estas?","estás?","buenas buenas","holi","holis","holiss","ola","olaa","ola buenas","ey","eyy","eyyy","yo","prueba","test","inicio","start"];
 
-        return greetings.includes(message);
+        return greetings.some(greetings => message.includes(greetings));
     }
 
     getSenderName(senderInfo) {
@@ -30,6 +31,31 @@ class MessageHandler {
         const name =this.getSenderName(senderInfo)
         const welcomeMessage = `Hola ${name} Bienvenido a nuestro servicio de conservas online.\n\n ¿En que puedo ayudarte hoy?`;
         await whatsappService.sendMessage(to, welcomeMessage, messageId)
+    }
+
+    async sendWelcomeMenu(to) {
+        const menuMessage = "Elige una opción:";
+        const buttons = [
+            {
+                type: 'reply',
+                reply: {
+                    id: 'option_1', title: 'Agendar cita'
+                }       
+            },
+            {
+                type: 'reply',
+                reply: {
+                    id: 'option_2', title: 'Consultar'
+                } 
+            },
+            {
+                type: 'reply',
+                reply: {
+                    id: 'option_3', title: 'ubicación'
+                } 
+            },
+        ]
+        await whatsappService.sendInteractiveButtons(to, menuMessage, buttons);
     }
 }
 
