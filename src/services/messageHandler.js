@@ -2,12 +2,12 @@ import whatsappService from './whatsappService.js';
 
 //manejador de mensajes, hay que tener en cuenta que hay tipos de mensajes
 class MessageHandler {
-    async handleIncomingMessage(message) {
+    async handleIncomingMessage(message, senderInfo) {
         if (message?.type === 'text') {
             const incomingMessage = message.text.body.toLowerCase().trim();
 
             if (this.isGreeting(incomingMessage)){
-                await this.sendWelcomeMessage(message.from, message.id)
+                await this.sendWelcomeMessage(message.from, message.id, senderInfo)
             }else{                
                 const response = `Echo: ${message.text.body}`;
                 await whatsappService.sendMessage(message.from, response, message.id);
@@ -22,8 +22,13 @@ class MessageHandler {
         return greetings.includes(message);
     }
 
-    async sendWelcomeMessage(to, messageId) {
-        const welcomeMessage = "Bienvenido a nuestro servicio de conservas online.\n\n" + "¿En que puedo ayudarte hoy?";
+    getSenderName(senderInfo) {
+        return senderInfo.profile?.name || senderInfo.wa_id || "";
+    }
+
+    async sendWelcomeMessage(to, messageId, senderInfo) {
+        const name =this.getSenderName(senderInfo)
+        const welcomeMessage = `Hola ${name} Bienvenido a nuestro servicio de conservas online.\n\n ¿En que puedo ayudarte hoy?`;
         await whatsappService.sendMessage(to, welcomeMessage, messageId)
     }
 }
