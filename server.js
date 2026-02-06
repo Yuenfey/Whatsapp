@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import express from "express";
+import express, { text } from "express";
 import axios from "axios";
 import 'dotenv/config';
 
@@ -34,7 +34,7 @@ app.post("/webhook", async (req, res) => {
       data: {
         messaging_product: "whatsapp",
         to: message.from,
-        text: { body: "Echo: " + message.text.body },
+        text: { body: "echo: " +  message.text.body  },
         context: {
           message_id: message.id, // shows the message as a reply to the original user message
         },
