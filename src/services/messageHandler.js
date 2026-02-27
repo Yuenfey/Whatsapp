@@ -14,6 +14,10 @@ class MessageHandler {
                 await whatsappService.sendMessage(message.from, response, message.id);
             }
             await whatsappService.markAsRead(message.id);            
+        } else if (message?.type === 'interactive') {
+            const option = message?.interactive?.button_reply?.title.toLowerCase().trim();
+            await this.handleMenuOption(message.from, option );
+            await whatsappService.markAsRead(message.id);
         }
     }
 
@@ -56,6 +60,24 @@ class MessageHandler {
             },
         ]
         await whatsappService.sendInteractiveButtons(to, menuMessage, buttons);
+    }
+
+    async handleMenuOption(to, option) {
+        let response;
+        switch (option) {
+            case 'agendar':
+                response = "agendar cita";
+                break
+            case 'consultar':
+                response = "realiza tu consulta";
+            break
+            case 'ubicación':
+                response = "esta es nuestra ubicacion"
+                break
+            default:
+                response = "no entendi tu seleccion, por favor elige una de las opciones del menú"
+        }
+        await whatsappService.sendMessage(to, response);
     }
 }
 
